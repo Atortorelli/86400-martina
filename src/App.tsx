@@ -14,6 +14,13 @@ type Estado = 'pendente' | 'aceito' | 'depois';
 type Imprevisto = 'pendente' | 'recolocar' | 'manter' | 'pular' | 'depois';
 
 const AGORA = 400; // 6h40
+// Frases de abertura, uma por dia em rodízio (texto do Alex, revisado).
+export const FRASES_ABERTURA = [
+  'O dia tem 86.400 segundos.\nEm cada um, escolhemos quem queremos ser.\nGrandes ou pequenas, todas as decisões importam.',
+  '86.400 segundos por dia.\nCada decisão conta.\nVocê escolhe quem quer ser.',
+  'Bom dia, Alex.\nHoje são 86.400 segundos para escolher quem você quer ser.\nVamos começar pelo que importa?',
+];
+const DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 const NOME_AREA: Record<Area, string> = { Corpo: 'Corpo', Mente: 'Mente', Espirito: 'Espírito', Relacionamentos: 'Relacionamentos', Realizacao: 'Realização' };
 const CURTO: Record<Area, string> = { Corpo: 'Corpo', Mente: 'Mente', Espirito: 'Espírito', Relacionamentos: 'Relações', Realizacao: 'Realização' };
 const COR_AREA: Record<Area, string> = { Corpo: '#2e8b57', Mente: '#6b4fbb', Espirito: '#c08a12', Relacionamentos: '#c2416b', Realizacao: '#2347b8' };
@@ -32,6 +39,8 @@ export default function App() {
   const [captura, setCaptura] = useState<'nenhuma' | Estado>('nenhuma');
   const [capturaAberta, setCapturaAberta] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [abertura, setAbertura] = useState(true);
+  const [diaIdx, setDiaIdx] = useState(0);
 
   const proposta = useMemo(
     () => propostaDoEmail({ conversa: EMAIL_DA_ANA, hoje: HOJE, perfil, tituloTarefa: 'Revisar proposta Alfa', area: 'Realizacao', duracaoMin: 90, importante: true, habitos: HABITOS, compromissos: [REUNIAO], tarefas: TAREFAS, janelaDoDia: JANELA }),
@@ -186,6 +195,19 @@ export default function App() {
       )}
       <button className="fab" aria-label="Capturar por voz ou texto" onClick={() => setCapturaAberta(!capturaAberta)}>+ Martina</button>
 
+      {abertura && (
+        <div className="abertura">
+          <span className="marca">86400</span>
+          <div>
+            <p>{FRASES_ABERTURA[diaIdx % 3]}</p>
+            <small>{DIAS[diaIdx % 7]} · frase {diaIdx % 3 + 1} de 3, em rodízio</small>
+          </div>
+          <div className="botoes-abertura">
+            <button className="entrar" onClick={() => setAbertura(false)}>Começar o dia</button>
+            <button className="outro" onClick={() => setDiaIdx(diaIdx + 1)}>Ver a frase de outro dia</button>
+          </div>
+        </div>
+      )}
       <nav className="tabs">
         {([['dia', 'Meu Dia'], ['matriz', 'Prioriza'], ['equilibrio', 'Equilíbrio']] as const).map(([id, label]) => (
           <button key={id} aria-current={aba === id ? 'page' : undefined} onClick={() => setAba(id)}>{label}</button>

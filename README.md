@@ -38,3 +38,15 @@ As regras ficam em funções puras, sem IA, de propósito: são a referência do
 2. Conectar Outlook e Google Agenda (leitura de compromissos, gravação de blocos só após confirmação).
 3. Persistir regras editáveis e histórico.
 4. Feriados no cálculo de dias úteis.
+
+## Triagem com IA (branch `triagem-com-ia`)
+
+O modelo só lê a conversa e extrai os fatos (situação, resumo, prazo, urgência). Destino, período e data de revisão continuam com as regras de `src/core`. Se a IA falhar, recusar ou não houver credencial, a Triagem usa a regra v1 sem o usuário perceber.
+
+- `src/ia/triagemIA.ts`: extração pela API do Claude (saída estruturada com Zod).
+- `src/ia/casos.ts`: 12 e-mails de teste com a resposta certa.
+- `npm run medir:triagem`: mede a regra v1, sem custo. Resultado atual: 2/12 completos, 6/12 no destino.
+- `npm run medir:triagem -- --ia`: mede também a IA (gera custo na API). Antes, rode `ant auth login` ou defina `ANTHROPIC_API_KEY`.
+- Modelo padrão `claude-opus-5-5`; para comparar com um mais barato, use `MARTINA_MODELO_TRIAGEM=claude-haiku-5-5`.
+
+A chamada à API roda no servidor ou num script, nunca no navegador, para a chave não vazar.

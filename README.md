@@ -1,5 +1,9 @@
 # 86400 · Martina
 
+## Abrir no navegador, sem instalar nada
+
+No GitHub, clique em **Code → Codespaces → Create codespace on main**. O ambiente instala tudo e abre o protótipo sozinho numa aba de pré-visualização. Fica privado, só para você.
+
 Protótipo da Martina, a assistente do **86400 — Matriz do Tempo**. A Martina é a única voz para o usuário e coordena cinco especialistas internos: Triagem, Prioridades, Agenda, Acompanhamentos e Equilíbrio.
 
 Especificação completa (Claude Doc): https://claude.ai/artifact/PZa8xVBtaxNW9knVZS5FrP

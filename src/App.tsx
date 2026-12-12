@@ -1,6 +1,6 @@
 // Layout v1: Meu Dia em tela única, respondendo "o que eu faço agora?" em 5 segundos.
 // Agora → até 3 cartões da Martina → linha do tempo do dia → Equilíbrio em uma linha.
-// Matriz e Equilíbrio completo nas abas; captura num botão fixo.
+// Prioriza (quadrantes) e Equilíbrio completo nas abas; captura num botão fixo.
 import { useMemo, useState } from 'react';
 import { montarDia } from './core/agenda';
 import { hhmm } from './core/datas';
@@ -85,7 +85,7 @@ export default function App() {
     <main className="phone" aria-label="Protótipo da Martina">
       <header className="top">
         <div style={{ flex: 1 }}>
-          <h1>{{ dia: 'Meu Dia', matriz: 'Matriz do Tempo', equilibrio: 'Meu Equilíbrio' }[aba]}</h1>
+          <h1>{{ dia: 'Meu Dia', matriz: 'Prioriza', equilibrio: 'Meu Equilíbrio' }[aba]}</h1>
           <small>Segunda, 14/12 · {hhmm(AGORA)}</small>
         </div>
         <label htmlFor="perfil" style={{ position: 'absolute', left: -9999 }}>Tom da Martina</label>
@@ -187,7 +187,7 @@ export default function App() {
       <button className="fab" aria-label="Capturar por voz ou texto" onClick={() => setCapturaAberta(!capturaAberta)}>+ Martina</button>
 
       <nav className="tabs">
-        {([['dia', 'Meu Dia'], ['matriz', 'Matriz'], ['equilibrio', 'Equilíbrio']] as const).map(([id, label]) => (
+        {([['dia', 'Meu Dia'], ['matriz', 'Prioriza'], ['equilibrio', 'Equilíbrio']] as const).map(([id, label]) => (
           <button key={id} aria-current={aba === id ? 'page' : undefined} onClick={() => setAba(id)}>{label}</button>
         ))}
       </nav>

@@ -1,12 +1,16 @@
 // Layout v1: Meu Dia em tela única, respondendo "o que eu faço agora?" em 5 segundos.
 // Agora → até 3 cartões da Martina → linha do tempo do dia → Equilíbrio em uma linha.
 // Prioriza (quadrantes) e Equilíbrio completo nas abas; captura num botão fixo.
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { montarDia } from './core/agenda';
 import { hhmm } from './core/datas';
-import { linhaDeHistorico, resumoDaSemana } from './core/equilibrio';
-import { propostaDoEmail, respostaAgoraNao, type Perfil } from './core/martina';
-import { EMAIL_DA_BEATRIZ, HABITOS, HOJE, JANELA, REGISTROS, REUNIAO, REUNIAO_ANTECIPADA, TAREFAS } from './dados';
+import { linhaDeHistorico, resumoDaSemana, type RegistroBloco } from './core/equilibrio';
+import { respostaAgoraNao, type Perfil } from './core/martina';
+import { ana, type EntregaAna } from './agentes/ana';
+import { CAIXA, extratorSimulado } from './agentes/caixa';
+import { propor, type Proposta } from './agentes/martina';
+import { tri, type EntregaTri } from './agentes/tri';
+import { HABITOS, HOJE, JANELA, REGISTROS, REUNIAO, REUNIAO_ANTECIPADA, TAREFAS } from './dados';
 import type { Area, Bloco, Habito, Quadrante, Tarefa } from './core/tipos';
 
 type Aba = 'dia' | 'matriz' | 'equilibrio';
@@ -34,7 +38,10 @@ export default function App() {
   const [perfil, setPerfil] = useState<Perfil>('Parceira');
   const [aba, setAba] = useState<Aba>('dia');
   const [resumo, setResumo] = useState<Estado>('pendente');
-  const [beatriz, setBeatriz] = useState<Estado>('pendente');
+  // E-mails que já chegaram, cada um com o trabalho da Tri e da Ana e o estado do cartão.
+  const [chegados, setChegados] = useState(1);
+  const [processados, setProcessados] = useState<{ id: string; t: EntregaTri; a: EntregaAna; estado: Estado | 'arquivado' }[]>([]);
+  const [bastidores, setBastidores] = useState(false);
   const [imp, setImp] = useState<Imprevisto>('pendente');
   const [captura, setCaptura] = useState<'nenhuma' | Estado>('nenhuma');
   const [capturaAberta, setCapturaAberta] = useState(false);
@@ -42,17 +49,33 @@ export default function App() {
   const [abertura, setAbertura] = useState(true);
   const [diaIdx, setDiaIdx] = useState(0);
 
-  const proposta = useMemo(
-    () => propostaDoEmail({ conversa: EMAIL_DA_BEATRIZ, hoje: HOJE, perfil, tituloTarefa: 'Revisar proposta Alfa', area: 'Realizacao', duracaoMin: 90, importante: true, habitos: HABITOS, compromissos: [REUNIAO], tarefas: TAREFAS, janelaDoDia: JANELA }),
-    [perfil],
-  );
+  const aceitas = processados.filter((p) => p.estado === 'aceito');
+  const tarefasDeEmail = aceitas.flatMap((p) => (p.a.tarefa ? [p.a.tarefa] : []));
+  const aguardando = aceitas.filter((p) => p.t.sugestao.valor.destino === 'Pendencias' && p.t.sugestao.valor.responsavel !== 'usuario');
 
-  // O imprevisto chega depois que o e-mail da Beatriz foi tratado.
-  const imprevistoChegou = beatriz !== 'pendente';
+  // A Tri e a Ana trabalham a cada e-mail que chega; a Martina transforma em cartão.
+  useEffect(() => {
+    const novos = CAIXA.slice(0, chegados).filter((e) => !processados.some((p) => p.id === e.id));
+    if (!novos.length) return;
+    let vivo = true;
+    (async () => {
+      const prontos: { id: string; t: EntregaTri; a: EntregaAna; estado: Estado }[] = [];
+      for (const e of novos) {
+        const t = await tri(e.conversa, HOJE, extratorSimulado);
+        const a = ana({ entregaTri: t, interpretacao: e.interpretacao, id: `t-${e.id}`, hoje: HOJE, habitos: HABITOS, compromissos: [REUNIAO], tarefas: [...TAREFAS, ...tarefasDeEmail], janelaDoDia: JANELA });
+        prontos.push({ id: e.id, t, a, estado: 'pendente' });
+      }
+      if (vivo) setProcessados((ps) => [...ps, ...prontos]);
+    })();
+    return () => { vivo = false; };
+  }, [chegados]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // O imprevisto chega depois que o primeiro e-mail foi tratado.
+  const imprevistoChegou = processados.some((p) => p.estado !== 'pendente');
   const compromissos = imprevistoChegou ? [REUNIAO_ANTECIPADA] : [REUNIAO];
   const habitos: Habito[] = HABITOS.map((h) => (h.id === 'academia' && imp === 'recolocar' ? { ...h, inicioFixo: 1080, janela: [1080, 1140] } : h));
   const contador: Tarefa = { id: 'contador', titulo: 'Ligar para o contador', area: 'Realizacao', duracaoMin: 15, prazo: '2026-12-18', importante: true, quadrante: 'Q2', adiamentos: 0 };
-  const tarefas: Tarefa[] = [...TAREFAS, ...(beatriz === 'aceito' && proposta.tarefa ? [proposta.tarefa] : []), ...(captura === 'aceito' ? [contador] : [])];
+  const tarefas: Tarefa[] = [...TAREFAS, ...tarefasDeEmail, ...(captura === 'aceito' ? [contador] : [])];
   const dia = montarDia({ habitos, compromissos, tarefas, janelaDoDia: JANELA, habitosPulados: imp === 'pular' ? ['academia'] : [] });
   const conflito = dia.conflitos[0];
 
@@ -74,10 +97,17 @@ export default function App() {
   if (resumo === 'pendente') cartoes.push({ id: 'resumo', tag: 'Resumo da manhã', alerta: frase(perfil, '1 compromisso e 1 prioridade do Q1 hoje.', 'Hoje tem 1 compromisso e 1 coisa do Q1.', 'Dia tranquilo: 1 compromisso e 1 do Q1.'), recomendacao: 'Notícias: [3 manchetes da sua newsletter], com link para a edição.', botoes: [
     { label: 'Ok', tipo: 'primario', on: () => setResumo('aceito') },
     { label: 'Agora não', tipo: 'discreto', on: agoraNao(setResumo) }] });
-  if (beatriz === 'pendente') cartoes.push({ id: 'beatriz', tag: 'Triagem', alerta: 'A Beatriz, da Construtora Alfa, pede a proposta revisada até quinta (17/12).', recomendacao: (() => { const rev = proposta.pendencia.revisaoEm?.split('-').reverse().slice(0, 2).join('/'); const h = proposta.bloco ? hhmm(proposta.bloco.inicio) : ''; return frase(perfil, `Recomendo tarefa no Q1 e um bloco de 90 min hoje às ${h}. Revisão em ${rev}.`, `Sugiro colocar no Q1 e reservar 90 min hoje às ${h}. Reviso com você dia ${rev}.`, `Plano: Q1 e 90 min só para isso às ${h}. Volto no assunto dia ${rev}.`); })(), botoes: [
-    { label: 'Aceitar', tipo: 'primario', on: () => { setBeatriz('aceito'); setAviso(frase(perfil, 'Pendência, tarefa e bloco registrados.', 'Pronto, tudo anotado.', 'Feito! Já está tudo no lugar.')); } },
-    { label: 'Ajustar', on: () => setAviso('No app, o Ajustar abre horário, quadrante e duração para você mudar.') },
-    { label: 'Agora não', tipo: 'discreto', on: agoraNao(setBeatriz) }] });
+  const marcar = (id: string, estado: Estado | 'arquivado') => setProcessados((ps) => ps.map((p) => (p.id === id ? { ...p, estado } : p)));
+  for (const p of processados.filter((x) => x.estado === 'pendente')) {
+    const pr: Proposta = propor(perfil, p.t, p.a);
+    cartoes.push({ id: p.id, tag: pr.tag, alerta: pr.alerta, recomendacao: pr.recomendacao, botoes: [
+      { label: pr.aceitar, tipo: 'primario', on: () => {
+        marcar(p.id, pr.acao.tipo === 'arquivar' ? 'arquivado' : 'aceito');
+        setAviso(pr.acao.tipo === 'arquivar' ? 'Arquivado. Dá para desfazer.' : pr.acao.tipo === 'aguardar' ? `Em Aguardando retorno. Reviso dia ${pr.acao.revisaoEm.split('-').reverse().slice(0, 2).join('/')}.` : frase(perfil, 'Tarefa registrada.', 'Pronto, anotado.', 'Feito! Já está no lugar.'));
+      } },
+      { label: 'Ajustar', on: () => setAviso('No app, o Ajustar abre quadrante, horário e duração para você mudar.') },
+      { label: 'Agora não', tipo: 'discreto', on: () => { marcar(p.id, 'depois'); setAviso(respostaAgoraNao(perfil)); } }] });
+  }
   if (imprevistoChegou && imp === 'pendente' && conflito) cartoes.push({ id: 'imp', tag: 'Agenda', alerta: `Imprevisto: a ${conflito.compromisso.titulo.toLowerCase()} foi para ${hhmm(conflito.compromisso.inicio)} e bate com a ${conflito.habito.nome.toLowerCase()}.`, recomendacao: `${linhaDeHistorico(REGISTROS, conflito.habito.id, 'W51', 'W50')} Recomendo recolocar às 18h.`, botoes: [
     { label: 'Aceitar', tipo: 'primario', on: () => { setImp('recolocar'); setAviso('Academia recolocada às 18h.'); } },
     { label: 'Manter', on: () => { setImp('manter'); setAviso('Academia mantida. A reunião é com a equipe, então combinar fica com você.'); } },
@@ -85,10 +115,12 @@ export default function App() {
   const visiveis = cartoes.slice(0, 3);
   const naFila = cartoes.length - visiveis.length;
 
-  const equilibrio = resumoDaSemana(REGISTROS, 'W51');
+  // Cada tarefa aceita entra como planejado na área dela.
+  const planejadoNovo: RegistroBloco[] = tarefasDeEmail.map((t) => ({ area: t.area, minutos: t.duracaoMin, feito: false, semana: 'W51' }));
+  const equilibrio = resumoDaSemana([...REGISTROS, ...planejadoNovo], 'W51');
   const emAlerta = equilibrio.filter((a) => a.alerta).map((a) => NOME_AREA[a.area]);
   const porQ = (q: Quadrante) => tarefas.filter((t) => t.quadrante === q);
-  const novas = new Set([proposta.tarefa?.id, 'contador']);
+  const novas = new Set([...tarefasDeEmail.map((t) => t.id), 'contador']);
 
   return (
     <main className="phone" aria-label="Protótipo da Martina">
@@ -124,6 +156,26 @@ export default function App() {
             </article>
           ))}
           {naFila > 0 && <p className="muted">+{naFila} na fila. A Martina mostra no máximo 3 de cada vez.</p>}
+          <div className="demo">
+            <button className="btn" disabled={chegados >= CAIXA.length} onClick={() => setChegados(chegados + 1)}>{chegados >= CAIXA.length ? 'Todos os e-mails chegaram' : `Simular e-mail chegando (${CAIXA.length - chegados})`}</button>
+            <button className="btn discreto" onClick={() => setBastidores(!bastidores)}>{bastidores ? 'Esconder bastidores' : 'Ver bastidores'}</button>
+          </div>
+          {bastidores && (
+            <div className="card bastidores">
+              <span className="muted">Só no protótipo: o que a Tri e a Ana entregaram à Martina</span>
+              {processados.map((p) => {
+                const v = p.t.sugestao.valor;
+                return (
+                  <div key={p.id}>
+                    <strong>{CAIXA.find((e) => e.id === p.id)?.conversa.assunto}</strong>
+                    <div>Tri ({p.t.fonte === 'ia' ? 'IA simulada' : 'regra v1'}): {v.destino}{v.responsavel !== 'usuario' ? `, aguardando ${v.responsavel}` : ''}{v.prazoCitado ? `, prazo ${v.prazoCitado}` : ''}{v.revisaoEm ? `, revisão ${v.revisaoEm} (${v.periodo})` : ''}</div>
+                    <div>Ana: {p.a.tarefa ? `${p.a.tarefa.quadrante}, ${p.a.quadranteMotivo} ${p.a.motivoImportancia} ${NOME_AREA[p.a.tarefa.area]}, ${p.a.tarefa.duracaoMin} min${p.a.bloco ? `, Agenda: ${hhmm(p.a.bloco.inicio)}` : ', Agenda: sem horário'}` : 'não vira tarefa'}</div>
+                    <div className="muted">Cartão: {p.estado}</div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           <h2>Hoje</h2>
           {linhaDoTempo.map((b) => {
@@ -157,7 +209,7 @@ export default function App() {
           </button>
         </>)}
 
-        {aba === 'matriz' && (
+        {aba === 'matriz' && (<>
           <div className="grid2">
             {(['Q1', 'Q2', 'Q3', 'Q4'] as const).map((q) => (
               <div className="card" key={q} style={{ minHeight: 140, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -166,7 +218,12 @@ export default function App() {
               </div>
             ))}
           </div>
-        )}
+          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <strong>Aguardando retorno</strong>
+            {aguardando.length === 0 && <span className="muted">Ninguém por enquanto.</span>}
+            {aguardando.map((p) => <span key={p.id}>{p.t.sugestao.valor.resumo} <span className="muted">Revisão {p.t.sugestao.valor.revisaoEm?.split('-').reverse().slice(0, 2).join('/')}</span></span>)}
+          </div>
+        </>)}
 
         {aba === 'equilibrio' && (<>
           <h2>Semana atual · planejado × realizado</h2>

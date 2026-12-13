@@ -6,7 +6,7 @@ import { montarDia } from './core/agenda';
 import { hhmm } from './core/datas';
 import { linhaDeHistorico, resumoDaSemana } from './core/equilibrio';
 import { propostaDoEmail, respostaAgoraNao, type Perfil } from './core/martina';
-import { EMAIL_DA_ANA, HABITOS, HOJE, JANELA, REGISTROS, REUNIAO, REUNIAO_ANTECIPADA, TAREFAS } from './dados';
+import { EMAIL_DA_BEATRIZ, HABITOS, HOJE, JANELA, REGISTROS, REUNIAO, REUNIAO_ANTECIPADA, TAREFAS } from './dados';
 import type { Area, Bloco, Habito, Quadrante, Tarefa } from './core/tipos';
 
 type Aba = 'dia' | 'matriz' | 'equilibrio';
@@ -34,7 +34,7 @@ export default function App() {
   const [perfil, setPerfil] = useState<Perfil>('Parceira');
   const [aba, setAba] = useState<Aba>('dia');
   const [resumo, setResumo] = useState<Estado>('pendente');
-  const [ana, setAna] = useState<Estado>('pendente');
+  const [beatriz, setBeatriz] = useState<Estado>('pendente');
   const [imp, setImp] = useState<Imprevisto>('pendente');
   const [captura, setCaptura] = useState<'nenhuma' | Estado>('nenhuma');
   const [capturaAberta, setCapturaAberta] = useState(false);
@@ -43,16 +43,16 @@ export default function App() {
   const [diaIdx, setDiaIdx] = useState(0);
 
   const proposta = useMemo(
-    () => propostaDoEmail({ conversa: EMAIL_DA_ANA, hoje: HOJE, perfil, tituloTarefa: 'Revisar proposta Alfa', area: 'Realizacao', duracaoMin: 90, importante: true, habitos: HABITOS, compromissos: [REUNIAO], tarefas: TAREFAS, janelaDoDia: JANELA }),
+    () => propostaDoEmail({ conversa: EMAIL_DA_BEATRIZ, hoje: HOJE, perfil, tituloTarefa: 'Revisar proposta Alfa', area: 'Realizacao', duracaoMin: 90, importante: true, habitos: HABITOS, compromissos: [REUNIAO], tarefas: TAREFAS, janelaDoDia: JANELA }),
     [perfil],
   );
 
-  // O imprevisto chega depois que o e-mail da Ana foi tratado.
-  const imprevistoChegou = ana !== 'pendente';
+  // O imprevisto chega depois que o e-mail da Beatriz foi tratado.
+  const imprevistoChegou = beatriz !== 'pendente';
   const compromissos = imprevistoChegou ? [REUNIAO_ANTECIPADA] : [REUNIAO];
   const habitos: Habito[] = HABITOS.map((h) => (h.id === 'academia' && imp === 'recolocar' ? { ...h, inicioFixo: 1080, janela: [1080, 1140] } : h));
   const contador: Tarefa = { id: 'contador', titulo: 'Ligar para o contador', area: 'Realizacao', duracaoMin: 15, prazo: '2026-12-18', importante: true, quadrante: 'Q2', adiamentos: 0 };
-  const tarefas: Tarefa[] = [...TAREFAS, ...(ana === 'aceito' && proposta.tarefa ? [proposta.tarefa] : []), ...(captura === 'aceito' ? [contador] : [])];
+  const tarefas: Tarefa[] = [...TAREFAS, ...(beatriz === 'aceito' && proposta.tarefa ? [proposta.tarefa] : []), ...(captura === 'aceito' ? [contador] : [])];
   const dia = montarDia({ habitos, compromissos, tarefas, janelaDoDia: JANELA, habitosPulados: imp === 'pular' ? ['academia'] : [] });
   const conflito = dia.conflitos[0];
 
@@ -74,10 +74,10 @@ export default function App() {
   if (resumo === 'pendente') cartoes.push({ id: 'resumo', tag: 'Resumo da manhã', alerta: frase(perfil, '1 compromisso e 1 prioridade do Q1 hoje.', 'Hoje tem 1 compromisso e 1 coisa do Q1.', 'Dia tranquilo: 1 compromisso e 1 do Q1.'), recomendacao: 'Notícias: [3 manchetes da sua newsletter], com link para a edição.', botoes: [
     { label: 'Ok', tipo: 'primario', on: () => setResumo('aceito') },
     { label: 'Agora não', tipo: 'discreto', on: agoraNao(setResumo) }] });
-  if (ana === 'pendente') cartoes.push({ id: 'ana', tag: 'Triagem', alerta: 'A Ana, da Construtora Alfa, pede a proposta revisada até quinta (17/12).', recomendacao: (() => { const rev = proposta.pendencia.revisaoEm?.split('-').reverse().slice(0, 2).join('/'); const h = proposta.bloco ? hhmm(proposta.bloco.inicio) : ''; return frase(perfil, `Recomendo tarefa no Q1 e um bloco de 90 min hoje às ${h}. Revisão em ${rev}.`, `Sugiro colocar no Q1 e reservar 90 min hoje às ${h}. Reviso com você dia ${rev}.`, `Plano: Q1 e 90 min só para isso às ${h}. Volto no assunto dia ${rev}.`); })(), botoes: [
-    { label: 'Aceitar', tipo: 'primario', on: () => { setAna('aceito'); setAviso(frase(perfil, 'Pendência, tarefa e bloco registrados.', 'Pronto, tudo anotado.', 'Feito! Já está tudo no lugar.')); } },
+  if (beatriz === 'pendente') cartoes.push({ id: 'beatriz', tag: 'Triagem', alerta: 'A Beatriz, da Construtora Alfa, pede a proposta revisada até quinta (17/12).', recomendacao: (() => { const rev = proposta.pendencia.revisaoEm?.split('-').reverse().slice(0, 2).join('/'); const h = proposta.bloco ? hhmm(proposta.bloco.inicio) : ''; return frase(perfil, `Recomendo tarefa no Q1 e um bloco de 90 min hoje às ${h}. Revisão em ${rev}.`, `Sugiro colocar no Q1 e reservar 90 min hoje às ${h}. Reviso com você dia ${rev}.`, `Plano: Q1 e 90 min só para isso às ${h}. Volto no assunto dia ${rev}.`); })(), botoes: [
+    { label: 'Aceitar', tipo: 'primario', on: () => { setBeatriz('aceito'); setAviso(frase(perfil, 'Pendência, tarefa e bloco registrados.', 'Pronto, tudo anotado.', 'Feito! Já está tudo no lugar.')); } },
     { label: 'Ajustar', on: () => setAviso('No app, o Ajustar abre horário, quadrante e duração para você mudar.') },
-    { label: 'Agora não', tipo: 'discreto', on: agoraNao(setAna) }] });
+    { label: 'Agora não', tipo: 'discreto', on: agoraNao(setBeatriz) }] });
   if (imprevistoChegou && imp === 'pendente' && conflito) cartoes.push({ id: 'imp', tag: 'Agenda', alerta: `Imprevisto: a ${conflito.compromisso.titulo.toLowerCase()} foi para ${hhmm(conflito.compromisso.inicio)} e bate com a ${conflito.habito.nome.toLowerCase()}.`, recomendacao: `${linhaDeHistorico(REGISTROS, conflito.habito.id, 'W51', 'W50')} Recomendo recolocar às 18h.`, botoes: [
     { label: 'Aceitar', tipo: 'primario', on: () => { setImp('recolocar'); setAviso('Academia recolocada às 18h.'); } },
     { label: 'Manter', on: () => { setImp('manter'); setAviso('Academia mantida. A reunião é com a equipe, então combinar fica com você.'); } },

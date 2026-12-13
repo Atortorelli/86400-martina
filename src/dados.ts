@@ -22,12 +22,12 @@ export const TAREFAS: Tarefa[] = [
   { id: 'fotos', titulo: 'Organizar fotos antigas', area: 'Relacionamentos', duracaoMin: 60, importante: false, quadrante: 'Q4', adiamentos: 0 },
 ];
 
-export const EMAIL_DA_ANA: ConversaEmail = {
+export const EMAIL_DA_BEATRIZ: ConversaEmail = {
   assunto: 'Proposta revisada',
   usuario: 'alex@exemplo.com',
   prazoCitado: '2026-12-17',
-  resumo: 'A Ana, da Construtora Alfa, pede a proposta revisada até quinta (17/12)',
-  mensagens: [{ de: 'ana@alfa.com', para: ['alex@exemplo.com'], data: HOJE, texto: 'Bom dia! Pode me mandar a proposta revisada até quinta?' }],
+  resumo: 'A Beatriz, da Construtora Alfa, pede a proposta revisada até quinta (17/12)',
+  mensagens: [{ de: 'beatriz@alfa.com', para: ['alex@exemplo.com'], data: HOJE, texto: 'Bom dia! Pode me mandar a proposta revisada até quinta?' }],
 };
 
 const reg = (area: RegistroBloco['area'], minutos: number, feito: boolean, habitoId?: string): RegistroBloco => ({ area, minutos, feito, semana: 'W51', habitoId });

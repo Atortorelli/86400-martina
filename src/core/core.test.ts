@@ -82,13 +82,13 @@ describe('Agenda: quatro premissas', () => {
   });
 });
 
-describe('Triagem e Martina: o e-mail da Ana', () => {
+describe('Triagem e Martina: o e-mail da Beatriz', () => {
   const conversa: ConversaEmail = {
     assunto: 'Proposta revisada',
     usuario: 'alex@exemplo.com',
     prazoCitado: '2026-12-17',
-    resumo: 'A Ana, da Construtora Alfa, pede a proposta revisada até quinta (17/12)',
-    mensagens: [{ de: 'ana@alfa.com', para: ['alex@exemplo.com'], data: SEGUNDA, texto: 'Pode me mandar a proposta revisada até quinta?' }],
+    resumo: 'A Beatriz, da Construtora Alfa, pede a proposta revisada até quinta (17/12)',
+    mensagens: [{ de: 'beatriz@alfa.com', para: ['alex@exemplo.com'], data: SEGUNDA, texto: 'Pode me mandar a proposta revisada até quinta?' }],
   };
 
   it('pedido com prazo curto vira pendência com revisão Imediata', () => {
@@ -99,7 +99,7 @@ describe('Triagem e Martina: o e-mail da Ana', () => {
   });
 
   it('"Recebido, obrigada!" sugere Arquivo', () => {
-    const fim = { ...conversa, mensagens: [...conversa.mensagens, { de: 'ana@alfa.com', para: ['alex@exemplo.com'], data: SEGUNDA, texto: 'Recebido, obrigada!' }] };
+    const fim = { ...conversa, mensagens: [...conversa.mensagens, { de: 'beatriz@alfa.com', para: ['alex@exemplo.com'], data: SEGUNDA, texto: 'Recebido, obrigada!' }] };
     expect(triar(fim, SEGUNDA).valor.destino).toBe('Arquivo');
   });
 

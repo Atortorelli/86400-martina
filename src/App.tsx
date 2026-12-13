@@ -51,7 +51,7 @@ export default function App() {
 
   const avancar = (n: number) => () => setPasso(n);
   const botoes: { label: string; on: () => void; primary?: boolean }[] =
-    passo === 0 ? [{ label: 'Simular e-mail da Ana', on: avancar(1), primary: true }]
+    passo === 0 ? [{ label: 'Simular e-mail da Beatriz', on: avancar(1), primary: true }]
     : passo === 1 ? [{ label: 'Confirmar', on: avancar(2), primary: true }, { label: 'Ajustar', on: avancar(1) }]
     : passo === 2 ? [{ label: 'Simular imprevisto', on: avancar(3), primary: true }, { label: 'Desfazer', on: avancar(1) }]
     : passo === 3 ? [{ label: 'Pular hoje', on: () => { setPulouAcademia(true); setPasso(4); }, primary: true }, { label: 'Agora não', on: avancar(4) }]

@@ -17,7 +17,7 @@ const um = (assunto: string, de: string, texto: string, para = [EU]): ConversaEm
 });
 
 export const CASOS: Caso[] = [
-  { nome: 'Ana pede proposta até quinta', conversa: um('Proposta revisada', 'ana@alfa.com', 'Bom dia! Pode me mandar a proposta revisada até quinta?'),
+  { nome: 'Beatriz pede proposta até quinta', conversa: um('Proposta revisada', 'beatriz@alfa.com', 'Bom dia! Pode me mandar a proposta revisada até quinta?'),
     esperado: { destino: 'Pendencias', responsavelEhUsuario: true, prazo: '2026-12-17' } },
   { nome: 'Pedido urgente sem interrogação', conversa: um('NF', 'financeiro@beta.com', 'Alex, preciso da nota fiscal de novembro hoje para fechar o mês.'),
     esperado: { destino: 'Pendencias', responsavelEhUsuario: true, prazo: '2026-12-14' } },

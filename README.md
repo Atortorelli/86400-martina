@@ -12,7 +12,7 @@ npm run dev     # protótipo web em http://localhost:5173
 npm test        # regras de negócio (vitest)
 ```
 
-O protótipo segue o fluxo de teste: resumo da manhã, e-mail da Ana, proposta única (pendência + tarefa no Q1 + bloco na agenda), imprevisto que bate com um hábito fixo e a decisão do usuário. O seletor no topo troca o perfil (Executiva, Parceira, Leve). Todos os dados são de exemplo.
+O protótipo segue o fluxo de teste: resumo da manhã, e-mail da Beatriz, proposta única (pendência + tarefa no Q1 + bloco na agenda), imprevisto que bate com um hábito fixo e a decisão do usuário. O seletor no topo troca o perfil (Executiva, Parceira, Leve). Todos os dados são de exemplo.
 
 ## Estrutura
 
@@ -30,7 +30,7 @@ As regras ficam em funções puras, sem IA, de propósito: são a referência do
 
 ## Próximos passos
 
-1. Integrar a API do Claude: a Martina como agente coordenadora (Claude Opus 5.5) e os especialistas chamando estas funções como ferramentas. Ponto de partida para testes: Haiku 5.5 em Triagem, Prioridades e Acompanhamentos; Sonnet 5.5 em Agenda e Equilíbrio. Medir acerto e custo com o fluxo do e-mail da Ana antes de decidir.
+1. Integrar a API do Claude: a Martina como agente coordenadora (Claude Opus 5.5) e os especialistas chamando estas funções como ferramentas. Ponto de partida para testes: Haiku 5.5 em Triagem, Prioridades e Acompanhamentos; Sonnet 5.5 em Agenda e Equilíbrio. Medir acerto e custo com o fluxo do e-mail da Beatriz antes de decidir.
 2. Conectar Outlook e Google Agenda (leitura de compromissos, gravação de blocos só após confirmação).
 3. Persistir regras editáveis e histórico.
 4. Feriados no cálculo de dias úteis.

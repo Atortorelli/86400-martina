@@ -6,7 +6,7 @@ const ana = CASOS[0].conversa;
 
 describe('Triagem com IA', () => {
   it('pedido para o usuário vira Pendência com revisão antes do prazo', async () => {
-    const fake: Extrator = async () => ({ situacao: 'pedido_para_usuario', resumo: 'Ana pede a proposta até quinta', prazo: '2026-12-17', urgente: false, responsavel: 'usuario' });
+    const fake: Extrator = async () => ({ situacao: 'pedido_para_usuario', resumo: 'Beatriz pede a proposta até quinta', prazo: '2026-12-17', urgente: false, responsavel: 'usuario' });
     const r = await triarComIA(ana, HOJE_CASOS, fake);
     expect(r.fonte).toBe('ia');
     expect(r.sugestao.valor).toMatchObject({ destino: 'Pendencias', responsavel: 'usuario', periodo: 'Imediato', revisaoEm: '2026-12-15', prazoCitado: '2026-12-17' });

@@ -3,7 +3,7 @@ import { montarDia } from './core/agenda';
 import { hhmm } from './core/datas';
 import { resumoDaSemana } from './core/equilibrio';
 import { propostaDoEmail, respostaAgoraNao, type Perfil } from './core/martina';
-import { EMAIL_DA_ANA, HABITOS, HOJE, JANELA, REGISTROS, REUNIAO, REUNIAO_ANTECIPADA, TAREFAS } from './dados';
+import { EMAIL_DA_BEATRIZ, HABITOS, HOJE, JANELA, REGISTROS, REUNIAO, REUNIAO_ANTECIPADA, TAREFAS } from './dados';
 import type { Area, Compromisso, Tarefa } from './core/tipos';
 
 type Aba = 'chat' | 'dia' | 'matriz' | 'equilibrio';
@@ -23,7 +23,7 @@ export default function App() {
 
   const compromissos: Compromisso[] = passo >= 3 ? [REUNIAO_ANTECIPADA] : [REUNIAO];
   const proposta = useMemo(
-    () => propostaDoEmail({ conversa: EMAIL_DA_ANA, hoje: HOJE, perfil, tituloTarefa: 'Revisar proposta Alfa', area: 'Realizacao', duracaoMin: 90, importante: true, habitos: HABITOS, compromissos: [REUNIAO], tarefas: TAREFAS, janelaDoDia: JANELA }),
+    () => propostaDoEmail({ conversa: EMAIL_DA_BEATRIZ, hoje: HOJE, perfil, tituloTarefa: 'Revisar proposta Alfa', area: 'Realizacao', duracaoMin: 90, importante: true, habitos: HABITOS, compromissos: [REUNIAO], tarefas: TAREFAS, janelaDoDia: JANELA }),
     [perfil],
   );
   const tarefas: Tarefa[] = passo >= 2 && proposta.tarefa ? [...TAREFAS, proposta.tarefa] : TAREFAS;
